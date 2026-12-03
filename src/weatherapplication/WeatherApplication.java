@@ -71,14 +71,14 @@ public class WeatherApplication {
             return;
         }
         
-        org.json.JSONArray forecastList = json.getJSONArray("list");//fetching the list of temps for the selected city
+        org.json.JSONArray forecastList = json.getJSONArray("list");//fetching the list of temps for the selected city(3-hour forecast blocks (each containing the date/time, temperature, weather description, humidity, etc.),)
         String targetDate = selectedDate.toString(); //Converts localDate to a plain string text so it can compared to the text in the json
         boolean found = false; //assume false until it has been found
         
         for (int i = 0; i < forecastList.length(); i++){ //going through the entire forecast list to find target date
         
             JSONObject item = forecastList.getJSONObject(i);
-            String dtTxt = item.getString("dt_txt"); //does it look like the expected string e.g 2026-12-04
+            String dtTxt = item.getString("dt_txt"); //extracting the date and time text so it can compared
             
             if(dtTxt.startsWith(targetDate)){ //matching the date
             
@@ -86,8 +86,8 @@ public class WeatherApplication {
                 String description = item.getJSONArray("weather").getJSONObject(0).getString("description");
                 
                 System.out.print("Date/Time " + dtTxt
-                        + "\n" + "Temparature: " + temp + "°C"
-                        + "\n" + "Condition: " + description);
+                        + "\n" + "Temperature: " + temp + "°C"
+                        + "\n" + "Condition: " + description + "\n");
                 found = true;
                 //break; will only show the first forecast found, else if removed it will display the forecast after every 3 hours
             }
@@ -95,7 +95,7 @@ public class WeatherApplication {
         
         if (!found){
         
-            System.out.println("No forecast available for " + targetDate + "must be within the next 5 days.");
+            System.out.println("No forecast available for " + targetDate + " must be within the next 5 days.");
         }
         
       
