@@ -6,11 +6,13 @@ package weatherapplication;
 
 import java.net.URI;
 import java.net.URL; //turns a text web address into a valid web identifier
+import java.net.URLEncoder; //allows user input to get correctly encoded into the url (new york becomes new+york)
 import java.net.http.HttpClient; //tool used by java to send requests over the internet
 import java.net.http.HttpRequest; //represents the specific request we are preparing to send
 import java.net.http.HttpResponse; //holds the reply (data and status code) sent back by the server
+import java.nio.charset.StandardCharsets;
 import org.json.JSONObject; //importing the jsonobject tool from external org.json lib
-
+import java.util.Scanner;
 /**
  *
  * @author yolan
@@ -24,10 +26,13 @@ public class WeatherApplication {
     //"throws Exception" tells Java to pass network errors upward instead of crashing silently
     public static void main(String[] args) throws Exception {
      
+        Scanner sc = new Scanner(System.in); //scanner reads user input
         
-        String city = "Pretoria";
+        System.out.print("Welcome to the weather app" + "\n" +  "Enter the city: ");
+        String city = sc.nextLine(); //displays user input
+        
         String apiKey = "821dfdc7735d6c0425c283879ea3f9fe";
-        String url = "https://api.openweathermap.org/data/2.5/weather?q=" + city + ",ZA&units=metric&appid=" + apiKey;  //combines base website address, city, metric untits, and API key into one link
+        String url = "https://api.openweathermap.org/data/2.5/weather?q=" + URLEncoder.encode(city, StandardCharsets.UTF_8) + ",ZA&units=metric&appid=" + apiKey;  //combines base website address, city, metric untits, and API key into one link
         
         HttpClient client = HttpClient.newHttpClient(); //creates a new browser-like HTTP Client capable of making web calls
         HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).GET().build(); //Starts building the web requests, attaching formatted URL to the request and finalizes and creates the request object
