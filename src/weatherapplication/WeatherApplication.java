@@ -4,17 +4,42 @@
  */
 package weatherapplication;
 
+import java.net.URI;
+import java.net.URL; //turns a text web address into a valid web identifier
+import java.net.http.HttpClient; //tool used by java to send requests over the internet
+import java.net.http.HttpRequest; //represents the specific request we are preparing to send
+import java.net.http.HttpResponse; //holds the reply (data and status code) sent back by the server
+import org.json.JSONObject; //importing the jsonobject tool from external org.json lib
+
 /**
  *
  * @author yolan
  */
 public class WeatherApplication {
 
+    
     /**
      * @param args the command line arguments
      */
-    public static void main(String[] args) {
-        // TODO code application logic here
+    //"throws Exception" tells Java to pass network errors upward instead of crashing silently
+    public static void main(String[] args) throws Exception {
+     
+        
+        String city = "Pretoria";
+        String apiKey = "821dfdc7735d6c0425c283879ea3f9fe";
+        String url = "https://api.openweathermap.org/data/2.5/weather?q=" + city + ",ZA&units=metric&appid=" + apiKey;  //combines base website address, city, metric untits, and API key into one link
+        
+        HttpClient client = HttpClient.newHttpClient(); //creates a new browser-like HTTP Client capable of making web calls
+        HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).GET().build(); //Starts building the web requests, attaching formatted URL to the request and finalizes and creates the request object
+        
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());  //Sends the request over the internet, waits for the reply and tells Java to read the reply body as a plain string
+        System.out.println(response.body());
+        
+        JSONObject json = new JSONObject(response.body()); //Converts the raw String reply from the server into a searchable file
+        double temp = json.getJSONObject("main").getDouble("temp");
+        String description = json.getJSONArray("weather").getJSONObject(0).getString("description");  //finds the "weather" list (array), grabs the first item in that list (index 0)
+        
+        System.out.println("Temperature: " + temp + "°C"); //Prints the extracted temp to the console with a C at the end
+        System.out.println("Condition: " + description);
     }
-    
 }
