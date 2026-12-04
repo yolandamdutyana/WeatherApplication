@@ -17,6 +17,9 @@ import java.util.Scanner;
 import java.time.format.DateTimeFormatter; //Brings in the tool needed to define a custom date format
 import java.time.format.DateTimeParseException; //Brings in the error type so Java recognizes date-parsing mistakes
 import java.util.Locale;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.util.Properties;
 /**
  *
  * @author yolan
@@ -54,7 +57,9 @@ public class WeatherApplication {
         
         System.out.println("You selected: " + selectedDate);
         sc.close(); //shuts down scanner connection to keyboard
-        
+
+        String apiKey = getApiKey();
+        System.out.println("Key loaded! Length: " + apiKey.length());
         
         String url = "https://api.openweathermap.org/data/2.5/forecast?q=" + URLEncoder.encode(city, StandardCharsets.UTF_8) + "&units=metric&appid=" + apiKey;  //combines base website address, city, metric untits, and API key into one link
         
@@ -99,5 +104,27 @@ public class WeatherApplication {
         }
         
       
+    }
+
+    public static String getApiKey() {
+        
+        String envKey = System.getenv("API_KEY");
+        if (envKey != null && !envKey.isEmpty()) {
+            return envKey.trim();
+        }
+
+        //read directly from your local .env file
+        Properties props = new Properties();
+        try (FileInputStream fis = new FileInputStream(".env")) {
+            props.load(fis);
+            String fileKey = props.getProperty("API_KEY");
+            if (fileKey != null && !fileKey.isEmpty()) {
+                return fileKey.trim();
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Could not find .env file in project root.", e);
+        }
+
+        throw new RuntimeException("API_KEY was not found in .env or environment variables.");
     }
 }
