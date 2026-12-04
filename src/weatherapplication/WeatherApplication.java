@@ -55,7 +55,7 @@ public class WeatherApplication {
         System.out.println("You selected: " + selectedDate);
         sc.close(); //shuts down scanner connection to keyboard
         
-        String apiKey = "821dfdc7735d6c0425c283879ea3f9fe";
+        
         String url = "https://api.openweathermap.org/data/2.5/forecast?q=" + URLEncoder.encode(city, StandardCharsets.UTF_8) + "&units=metric&appid=" + apiKey;  //combines base website address, city, metric untits, and API key into one link
         
         HttpClient client = HttpClient.newHttpClient(); //creates a new browser-like HTTP Client capable of making web calls
